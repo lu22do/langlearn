@@ -90,6 +90,9 @@ export const en = {
     translation: "Translation",
     hoverToReveal: "Hover to reveal",
     context: "Context",
+    listen: "Listen",
+    stop: "Stop",
+    speechUnsupported: "Text-to-speech is not supported in this browser",
   },
 
   // Settings page

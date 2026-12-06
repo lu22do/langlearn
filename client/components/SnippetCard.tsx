@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Trash2 } from "lucide-react";
+import { Square, Trash2, Volume2 } from "lucide-react";
 import type { ISnippet, SnippetAnalysis } from "../../server/models/Snippet.js";
 import Example from "./Example";
 import { useLocalization } from "../contexts/LocalizationContext";
+import { isSpeechSynthesisSupported, speakText, stopSpeaking } from "../lib/speech";
 
 type Snippet = Omit<ISnippet, keyof Document> & { _id?: string };
 
@@ -17,6 +18,48 @@ interface SnippetCardProps {
 export default function SnippetCard({ snippet, onDelete, saving }: SnippetCardProps) {
   const { t } = useLocalization();
   const [translationVisible, setTranslationVisible] = useState(false);
+  const speechSupported = isSpeechSynthesisSupported();
+  const [speaking, setSpeaking] = useState(false);
+  const speakingRef = useRef(false);
+  const utteranceIdRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (speakingRef.current) {
+        utteranceIdRef.current += 1;
+        speakingRef.current = false;
+        setSpeaking(false);
+        stopSpeaking();
+      }
+    };
+  }, [snippet._id, snippet.rawText]);
+
+  const handleToggleSpeak = () => {
+    if (speaking) {
+      utteranceIdRef.current += 1;
+      speakingRef.current = false;
+      setSpeaking(false);
+      stopSpeaking();
+      return;
+    }
+
+    const id = ++utteranceIdRef.current;
+    const clearSpeaking = () => {
+      if (utteranceIdRef.current === id) {
+        speakingRef.current = false;
+        setSpeaking(false);
+      }
+    };
+
+    const started = speakText(snippet.rawText, snippet.languageCode, {
+      onEnd: clearSpeaking,
+      onError: clearSpeaking,
+    });
+    if (started) {
+      speakingRef.current = true;
+      setSpeaking(true);
+    }
+  };
 
   return (
     <div className="card">
@@ -40,16 +83,30 @@ export default function SnippetCard({ snippet, onDelete, saving }: SnippetCardPr
           </div>
         </div>
 
-        {onDelete && (
+        <div className="snippet-actions">
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(snippet._id)}
+              disabled={saving}
+              className="btn-danger btn-sm"
+            >
+              <Trash2 size={14} aria-hidden="true" />
+              {t.common.delete}
+            </button>
+          )}
           <button
-            onClick={() => onDelete(snippet._id)}
-            disabled={saving}
-            className="btn-danger btn-sm"
+            type="button"
+            onClick={handleToggleSpeak}
+            disabled={!speechSupported || !snippet.rawText?.trim()}
+            className={speaking ? "btn-primary btn-sm" : "btn-sm"}
+            aria-pressed={speaking}
+            title={!speechSupported ? t.snippetCard.speechUnsupported : undefined}
           >
-            <Trash2 size={14} aria-hidden="true" />
-            {t.common.delete}
+            {speaking ? <Square size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />}
+            {speaking ? t.snippetCard.stop : t.snippetCard.listen}
           </button>
-        )}
+        </div>
       </div>
 
       {snippet.sourceContext && (

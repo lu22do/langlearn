@@ -86,6 +86,9 @@ export const fr: TranslationKeys = {
     translation: "Traduction",
     hoverToReveal: "Survolez pour révéler",
     context: "Contexte",
+    listen: "Écouter",
+    stop: "Arrêter",
+    speechUnsupported: "La synthèse vocale n'est pas prise en charge par ce navigateur",
   },
 
   settings: {

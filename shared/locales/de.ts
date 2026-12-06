@@ -86,6 +86,9 @@ export const de: TranslationKeys = {
     translation: "Übersetzung",
     hoverToReveal: "Bewegen Sie die Maus, um aufzudecken",
     context: "Kontext",
+    listen: "Anhören",
+    stop: "Stopp",
+    speechUnsupported: "Sprachausgabe wird von diesem Browser nicht unterstützt",
   },
 
   settings: {

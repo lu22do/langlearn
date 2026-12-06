@@ -86,6 +86,9 @@ export const ja: TranslationKeys = {
     translation: "翻訳",
     hoverToReveal: "マウスオーバーで表示",
     context: "文脈",
+    listen: "聞く",
+    stop: "停止",
+    speechUnsupported: "このブラウザは音声読み上げに対応していません",
   },
 
   settings: {

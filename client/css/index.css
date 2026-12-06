@@ -768,6 +768,14 @@ details.dropdown > ul li label:hover {
 
 /* ---------- Snippet card ---------- */
 
+.snippet-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .snippet-title {
   font-size: 22px;
   font-weight: 700;
