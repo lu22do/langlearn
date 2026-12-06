@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import type { ISnippet, SnippetState } from "../../server/models/Snippet.js";
 import Example from "../components/Example";
 import StateSelector, { StateBadge } from "../components/StateSelector";
-import { Eye, ChevronLeft, ChevronRight } from "lucide-react";
+import { Eye, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { useLocalization } from "../contexts/LocalizationContext";
 import { apiFetch, updateSnippetState } from "../lib/api";
 
@@ -53,32 +53,32 @@ export default function Review() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const loadSnippets = async () => {
-      setLoading(true);
-      setError(null);
+  const loadSnippets = useCallback(async () => {
+    setLoading(true);
+    setError(null);
 
-      try {
-        const response = await apiFetch("/api/snippets?state=new,still%20learning");
-        if (!response.ok) {
-          throw new Error("Failed to load snippets");
-        }
-
-        const data: SnippetType[] = await response.json();
-        const shuffled = shuffleSnippets(data).slice(0, Math.min(data.length, 10));
-        setSnippets(shuffled);
-        setReviewQueue(shuffled);
-        setActiveIndex(0);
-        setPhase("empty");
-      } catch (err: any) {
-        setError(err?.message ?? t.learn.failedToLoad);
-      } finally {
-        setLoading(false);
+    try {
+      const response = await apiFetch("/api/snippets?state=new,still%20learning");
+      if (!response.ok) {
+        throw new Error("Failed to load snippets");
       }
-    };
 
-    loadSnippets();
+      const data: SnippetType[] = await response.json();
+      const shuffled = shuffleSnippets(data).slice(0, Math.min(data.length, 10));
+      setSnippets(shuffled);
+      setReviewQueue(shuffled);
+      setActiveIndex(0);
+      setPhase("empty");
+    } catch (err: any) {
+      setError(err?.message ?? t.learn.failedToLoad);
+    } finally {
+      setLoading(false);
+    }
   }, [t.learn.failedToLoad]);
+
+  useEffect(() => {
+    loadSnippets();
+  }, [loadSnippets]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -195,9 +195,15 @@ export default function Review() {
 
   return (
     <section className="page" style={{ maxWidth: 760 }}>
-      <div className="page-header">
-        <h1>{t.learn.title}</h1>
-        <p>{t.learn.subtitle}</p>
+      <div className="page-header row row-between" style={{ alignItems: "flex-end" }}>
+        <div>
+          <h1>{t.learn.title}</h1>
+          <p>{t.learn.subtitle}</p>
+        </div>
+        <button onClick={loadSnippets} disabled={loading}>
+          <RefreshCw size={15} aria-hidden="true" />
+          {loading ? t.common.loading : t.common.refresh}
+        </button>
       </div>
 
       {loading && <p className="muted">{t.common.loading}</p>}
