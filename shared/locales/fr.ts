@@ -54,6 +54,16 @@ export const fr: TranslationKeys = {
     failedToDelete: "Échec de la suppression de l'extrait",
     searchPlaceholder: "Rechercher des extraits (texte, lemme ou traduction)...",
     noSearchResults: "Aucun extrait ne correspond à votre recherche.",
+    importCsv: "Importer un CSV",
+    importTitle: "Importer des extraits depuis un CSV",
+    importHint: "Colonnes attendues : mot/phrase, phrase de contexte, traduction",
+    skipHeaderRow: "La première ligne est un en-tête",
+    readyToImport: "extraits prêts à être importés",
+    importAction: "Importer",
+    importing: "Importation...",
+    importSuccess: "Extraits importés",
+    duplicatesSkipped: "doublons ignorés",
+    failedToImport: "Échec de l'importation des extraits",
   },
 
   snippet: {

@@ -36,7 +36,7 @@ const snippetSchema = new Schema<ISnippet>(
   {
     rawText: { type: String, required: true, maxlength: 500 },
     languageCode: { type: String, required: true, default: "en" },
-    sourceContext: { type: String, required: true, maxlength: 20000 },
+    sourceContext: { type: String, default: "", maxlength: 20000 },
     userId: { type: String },
     state: {
       type: String,

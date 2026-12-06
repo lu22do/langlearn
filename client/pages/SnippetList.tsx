@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import type { ISnippet, SnippetState } from "../../server/models/Snippet.js";
 import { useLocalization } from "../contexts/LocalizationContext";
+import { useSettings } from "../contexts/SettingsContext";
 import { apiFetch } from "../lib/api";
+import { parseCsv, looksLikeHeaderRow, rowsToSnippets } from "../lib/csv";
 import { StateBadge } from "../components/StateSelector";
-import { Search, RefreshCw, Trash2 } from "lucide-react";
+import { Search, RefreshCw, Trash2, Upload } from "lucide-react";
 
 type Snippet = Omit<ISnippet, keyof Document> & { _id?: string };
 
@@ -20,6 +22,7 @@ function normalizeForSearch(value?: string): string {
 
 export default function SnippetList() {
   const { t } = useLocalization();
+  const { settings } = useSettings();
   const navigate = useNavigate();
   const [savedSnippets, setSavedSnippets] = useState<Snippet[]>([]);
   const [saving, setSaving] = useState(false);
@@ -28,6 +31,18 @@ export default function SnippetList() {
   const [success, setSuccess] = useState<string | null>(null);
   const [selectedStates, setSelectedStates] = useState<SnippetState[]>(["new", "still learning"]);
   const [query, setQuery] = useState("");
+
+  // CSV import state
+  const [showImport, setShowImport] = useState(false);
+  const [csvRows, setCsvRows] = useState<string[][]>([]);
+  const [skipHeader, setSkipHeader] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const previewSnippets = useMemo(
+    () => rowsToSnippets(csvRows, skipHeader),
+    [csvRows, skipHeader]
+  );
 
   const normalizedQuery = normalizeForSearch(query.trim());
   const filteredSnippets = useMemo(() => {
@@ -119,16 +134,181 @@ export default function SnippetList() {
     return firstExample?.example?.trim() || "";
   };
 
+  const resetImport = () => {
+    setCsvRows([]);
+    setSkipHeader(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleCsvFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) {
+      resetImport();
+      return;
+    }
+    setError(null);
+    try {
+      const text = await file.text();
+      const parsed = parseCsv(text);
+      setCsvRows(parsed);
+      setSkipHeader(parsed.length > 0 && looksLikeHeaderRow(parsed[0]));
+    } catch (err: any) {
+      setError(err?.message ?? t.snippetList.failedToImport);
+      resetImport();
+    }
+  };
+
+  const handleImportSubmit = async () => {
+    if (previewSnippets.length === 0) return;
+    setImporting(true);
+    setError(null);
+    try {
+      const res = await apiFetch("/api/snippets/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          snippets: previewSnippets,
+          languageCode: settings.learningLanguageCode,
+        }),
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.message ?? `Server returned ${res.status}`);
+      }
+      const data = await res.json();
+      const summary =
+        data.skipped > 0
+          ? `${data.imported}, ${data.skipped} ${t.snippetList.duplicatesSkipped}`
+          : `${data.imported}`;
+      setSuccess(`${t.snippetList.importSuccess} (${summary})`);
+      setTimeout(() => setSuccess(null), 4000);
+      resetImport();
+      setShowImport(false);
+      if (data.imported > 0) {
+        if (!selectedStates.includes("new")) {
+          setSelectedStates((prev) => ["new", ...prev]);
+        } else {
+          await fetchSnippets();
+        }
+      }
+    } catch (err: any) {
+      setError(err?.message ?? t.snippetList.failedToImport);
+    } finally {
+      setImporting(false);
+    }
+  };
+
   return (
     <section className="page">
-      <div className="page-header">
-        <h1>{t.snippetList.title}</h1>
-        <p>{t.snippetList.subtitle}</p>
+      <div className="page-header row row-between" style={{ alignItems: "flex-end" }}>
+        <div>
+          <h1>{t.snippetList.title}</h1>
+          <p>{t.snippetList.subtitle}</p>
+        </div>
+        <button
+          onClick={() => {
+            setShowImport((open) => {
+              if (open) resetImport();
+              return !open;
+            });
+          }}
+        >
+          <Upload size={15} aria-hidden="true" />
+          {t.snippetList.importCsv}
+        </button>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
 
       {success && <div className="alert alert-success">{success}</div>}
+
+      {showImport && (
+        <div className="card" style={{ marginBottom: 20 }}>
+          <div className="section-header" style={{ marginBottom: 4 }}>
+            <h2>{t.snippetList.importTitle}</h2>
+          </div>
+          <p className="field-hint" style={{ marginBottom: 14 }}>
+            {t.snippetList.importHint}
+          </p>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            onChange={handleCsvFileChange}
+          />
+
+          {csvRows.length > 0 && (
+            <div style={{ marginTop: 16 }}>
+              <div className="row row-between" style={{ marginBottom: 10 }}>
+                <span className="text-sm" style={{ fontWeight: 600 }}>
+                  {previewSnippets.length} {t.snippetList.readyToImport}
+                </span>
+                <label className="row" style={{ gap: 6, cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={skipHeader}
+                    onChange={(e) => setSkipHeader(e.target.checked)}
+                  />
+                  {t.snippetList.skipHeaderRow}
+                </label>
+              </div>
+
+              {previewSnippets.length > 0 && (
+                <div className="table-wrapper" style={{ boxShadow: "none" }}>
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>{t.snippetList.snippet}</th>
+                        <th>{t.snippetCard.context}</th>
+                        <th>{t.snippetCard.translation}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {previewSnippets.slice(0, 5).map((item, idx) => (
+                        <tr key={idx}>
+                          <td style={{ fontWeight: 600 }}>{item.rawText}</td>
+                          <td className="muted">
+                            <div className="cell-truncate">{item.sourceContext || "—"}</div>
+                          </td>
+                          <td>{item.translation || "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="row" style={{ marginTop: 16 }}>
+            <button
+              onClick={handleImportSubmit}
+              disabled={importing || previewSnippets.length === 0}
+              className="btn-primary"
+            >
+              <Upload size={15} aria-hidden="true" />
+              {importing
+                ? t.snippetList.importing
+                : previewSnippets.length > 0
+                ? `${t.snippetList.importAction} (${previewSnippets.length})`
+                : t.snippetList.importAction}
+            </button>
+            <button
+              onClick={() => {
+                resetImport();
+                setShowImport(false);
+              }}
+              disabled={importing}
+              className="btn-ghost"
+            >
+              {t.common.cancel}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Toolbar: search + state filter + refresh */}
       <div className="row" style={{ marginBottom: 20, alignItems: "stretch" }}>

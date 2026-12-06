@@ -54,6 +54,16 @@ export const de: TranslationKeys = {
     failedToDelete: "Löschen des Schnipsels fehlgeschlagen",
     searchPlaceholder: "Schnipsel suchen (Text, Lemma oder Übersetzung)...",
     noSearchResults: "Keine Schnipsel entsprechen Ihrer Suche.",
+    importCsv: "CSV importieren",
+    importTitle: "Schnipsel aus CSV importieren",
+    importHint: "Erwartete Spalten: Wort/Satz, Kontextsatz, Übersetzung",
+    skipHeaderRow: "Erste Zeile ist eine Kopfzeile",
+    readyToImport: "Schnipsel bereit zum Importieren",
+    importAction: "Importieren",
+    importing: "Importiere...",
+    importSuccess: "Schnipsel importiert",
+    duplicatesSkipped: "Duplikate übersprungen",
+    failedToImport: "Import der Schnipsel fehlgeschlagen",
   },
 
   snippet: {

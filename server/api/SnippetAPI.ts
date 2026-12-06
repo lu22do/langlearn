@@ -1,5 +1,6 @@
 import { Express } from "express";
 import Snippet from "../models/Snippet.js";
+import Settings from "../models/Settings.js";
 import { analyzeSnippet, generateQuiz } from "../ai.js";
 import { requireAuth } from "../middleware/auth.js";
 
@@ -109,6 +110,81 @@ export function registerSnippetRoutes(app: Express) {
     } catch (err: any) {
       console.error('Error generating quiz:', err);
       res.status(500).json({ message: 'Failed to generate quiz' });
+    }
+  });
+
+  // Bulk import snippets (e.g. from CSV)
+  app.post("/api/snippets/import", requireAuth, async (req, res) => {
+    try {
+      const { snippets, languageCode } = req.body;
+      if (!Array.isArray(snippets) || snippets.length === 0) {
+        return res.status(400).json({ message: "No snippets provided for import" });
+      }
+      if (snippets.length > 2000) {
+        return res.status(400).json({ message: "Cannot import more than 2,000 snippets at once" });
+      }
+
+      let resolvedLang = typeof languageCode === "string" ? languageCode.trim() : "";
+      if (!resolvedLang) {
+        const userSettings = await Settings.findOne({ userId: req.userId });
+        resolvedLang = userSettings?.learningLanguageCode || "de";
+      }
+
+      const existing = await Snippet.find(
+        { userId: req.userId, languageCode: resolvedLang },
+        { rawText: 1 }
+      ).lean();
+      const seen = new Set(existing.map((s) => s.rawText.trim().toLowerCase()));
+
+      let validRows = 0;
+      let skipped = 0;
+      const docs = [];
+      for (let i = 0; i < snippets.length; i++) {
+        const item = snippets[i];
+        const rawText = typeof item?.rawText === "string" ? item.rawText.trim() : "";
+        if (!rawText) continue;
+
+        const sourceContext = typeof item?.sourceContext === "string" ? item.sourceContext.trim() : "";
+        const translation = typeof item?.translation === "string" ? item.translation.trim() : "";
+
+        if (rawText.length > 500) {
+          return res.status(400).json({ message: `Row ${i + 1}: word/sentence exceeds 500 character limit` });
+        }
+        if (sourceContext.length > 20000) {
+          return res.status(400).json({ message: `Row ${i + 1}: context phrase exceeds 20,000 character limit` });
+        }
+
+        validRows++;
+        const key = rawText.toLowerCase();
+        if (seen.has(key)) {
+          skipped++;
+          continue;
+        }
+        seen.add(key);
+
+        docs.push({
+          rawText,
+          sourceContext,
+          translation: translation || undefined,
+          languageCode: resolvedLang,
+          userId: req.userId,
+          state: "new" as const,
+        });
+      }
+
+      if (validRows === 0) {
+        return res.status(400).json({ message: "No valid snippets found in CSV" });
+      }
+
+      if (docs.length === 0) {
+        return res.status(200).json({ imported: 0, skipped });
+      }
+
+      const inserted = await Snippet.insertMany(docs);
+      res.status(201).json({ imported: inserted.length, skipped });
+    } catch (err) {
+      console.error("Error importing snippets:", err);
+      res.status(400).json({ message: "Error importing snippets" });
     }
   });
 

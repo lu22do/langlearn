@@ -54,6 +54,16 @@ export const ja: TranslationKeys = {
     failedToDelete: "スニペットの削除に失敗しました",
     searchPlaceholder: "スニペットを検索（テキスト、見出し語、翻訳）...",
     noSearchResults: "検索に一致するスニペットはありません。",
+    importCsv: "CSVをインポート",
+    importTitle: "CSVからスニペットをインポート",
+    importHint: "列の形式: 単語/文, 文脈フレーズ, 翻訳",
+    skipHeaderRow: "1行目はヘッダー",
+    readyToImport: "件のスニペットをインポート可能",
+    importAction: "インポート",
+    importing: "インポート中...",
+    importSuccess: "スニペットをインポートしました",
+    duplicatesSkipped: "件の重複をスキップ",
+    failedToImport: "スニペットのインポートに失敗しました",
   },
 
   snippet: {

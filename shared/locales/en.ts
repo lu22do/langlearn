@@ -56,6 +56,16 @@ export const en = {
     failedToDelete: "Failed to delete snippet",
     searchPlaceholder: "Search snippets (text, lemma or translation)...",
     noSearchResults: "No snippets match your search.",
+    importCsv: "Import CSV",
+    importTitle: "Import Snippets from CSV",
+    importHint: "Expected columns: word/sentence, context phrase, translation",
+    skipHeaderRow: "First row is a header",
+    readyToImport: "snippets ready to import",
+    importAction: "Import",
+    importing: "Importing...",
+    importSuccess: "Snippets imported",
+    duplicatesSkipped: "duplicates skipped",
+    failedToImport: "Failed to import snippets",
   },
 
   // Snippet detail page
