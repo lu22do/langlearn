@@ -5,6 +5,7 @@ import { useLocalization } from "../contexts/LocalizationContext";
 import { apiFetch, updateSnippetState } from "../lib/api";
 import SnippetCard from "../components/SnippetCard";
 import StateSelector from "../components/StateSelector";
+import { ArrowLeft } from "lucide-react";
 
 type SnippetType = Omit<ISnippet, keyof Document> & { _id?: string };
 
@@ -82,65 +83,46 @@ export default function Snippet() {
     }
   };
 
+  const backButton = (
+    <button onClick={handleClose} className="btn-ghost back-link" style={{ marginLeft: -10 }}>
+      <ArrowLeft size={16} aria-hidden="true" />
+      {t.snippet.backToSnippets}
+    </button>
+  );
+
   if (loading) {
     return (
-      <section>
-        <div style={{ marginBottom: 24 }}>
-          <button onClick={handleClose} style={{ padding: "8px 16px" }}>
-            ← {t.snippet.backToSnippets}
-          </button>
-        </div>
-        <p>{t.common.loading}</p>
+      <section className="page">
+        {backButton}
+        <p className="muted">{t.common.loading}</p>
       </section>
     );
   }
 
   if (error || !snippet) {
     return (
-      <section>
-        <div style={{ marginBottom: 24 }}>
-          <button onClick={handleClose} style={{ padding: "8px 16px" }}>
-            ← {t.snippet.backToSnippets}
-          </button>
-        </div>
-        <div style={{ padding: 12, marginBottom: 16, background: "#fee", border: "1px solid #fcc", borderRadius: 6, color: "#c00" }}>
-          {error || t.snippet.notFound}
-        </div>
+      <section className="page">
+        {backButton}
+        <div className="alert alert-error">{error || t.snippet.notFound}</div>
       </section>
     );
   }
 
   return (
-    <section>
-      <div className="snippet-detail-header">
-        <button onClick={handleClose} style={{ padding: "8px 16px", fontSize: 14 }}>
-          ← {t.snippet.backToSnippets}
-        </button>
-        <h1 style={{ margin: 0, flex: 1, textAlign: "center" }}>{t.snippet.title}</h1>
-        <div className="snippet-detail-spacer" /> {/* Spacer for centering */}
-      </div>
+    <section className="page" style={{ maxWidth: 780 }}>
+      {backButton}
 
-      {error && (
-        <div style={{ padding: 12, marginBottom: 16, background: "#fee", border: "1px solid #fcc", borderRadius: 6, color: "#c00" }}>
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-error">{error}</div>}
 
-      <div style={{ maxWidth: 800, margin: "0 auto" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
-          <span style={{ fontSize: 14, color: "#6b7280" }}>{t.state.changeState}:</span>
-          <StateSelector
-            currentState={snippet.state || "new"}
-            onChange={handleStateChange}
-            disabled={updatingState}
-          />
-        </div>
-        <SnippetCard 
-          snippet={snippet} 
-          onDelete={handleDelete}
-          saving={deleting}
+      <div className="row row-between" style={{ marginBottom: 14 }}>
+        <span className="text-sm muted">{t.state.changeState}</span>
+        <StateSelector
+          currentState={snippet.state || "new"}
+          onChange={handleStateChange}
+          disabled={updatingState}
         />
       </div>
+      <SnippetCard snippet={snippet} onDelete={handleDelete} saving={deleting} />
     </section>
   );
 }

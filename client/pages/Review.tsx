@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import type { ISnippet, SnippetState } from "../../server/models/Snippet.js";
 import Example from "../components/Example";
-import StateSelector from "../components/StateSelector";
+import StateSelector, { StateBadge } from "../components/StateSelector";
+import { Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocalization } from "../contexts/LocalizationContext";
 import { apiFetch, updateSnippetState } from "../lib/api";
 
@@ -149,19 +150,19 @@ export default function Review() {
 
   const renderDetailBody = () => {
     if (!currentSnippet) {
-      return <p style={{ color: "#6b7280" }}>{t.common.loading}</p>;
+      return <p className="muted">{t.common.loading}</p>;
     }
 
     switch (phase) {
       case "context":
         return (
-          <p style={{ margin: 0, color: "#374151", lineHeight: 1.6 }}>
+          <p style={{ margin: 0, color: "#334155" }}>
             {currentSnippet.sourceContext || t.learn.noContext}
           </p>
         );
       case "examples":
         return currentSnippet.examples && currentSnippet.examples.length > 0 ? (
-          <ul style={{ margin: 0, color: "#374151", lineHeight: 1.6 }}>
+          <ul className="example-list">
             {currentSnippet.examples.map((example, index) => (
               <Example
                 key={`${example.example}-${index}`}
@@ -172,87 +173,104 @@ export default function Review() {
             ))}
           </ul>
         ) : (
-          <p style={{ margin: 0, color: "#6b7280" }}>{t.learn.noExamples}</p>
+          <p className="muted" style={{ margin: 0 }}>{t.learn.noExamples}</p>
         );
       case "translation":
         return (
-          <p style={{ margin: 0, color: "#374151", lineHeight: 1.6 }}>
+          <p style={{ margin: 0, fontSize: 17, fontWeight: 500 }}>
             {currentSnippet.translation || t.learn.noTranslation}
           </p>
         );
       case "empty":
       default:
-        return <p></p>;
+        return null;
     }
   };
 
+  const phaseButtons: Array<{ key: ReviewPhase; label: string }> = [
+    { key: "context", label: t.learn.revealContext },
+    { key: "examples", label: t.learn.revealExamples },
+    { key: "translation", label: t.learn.revealTranslation },
+  ];
+
   return (
-    <section>
-      <h1>{t.learn.title}</h1>
-      <p style={{ color: "#6b7280", marginBottom: 24 }}>
-        {t.learn.subtitle}
-      </p>
+    <section className="page" style={{ maxWidth: 760 }}>
+      <div className="page-header">
+        <h1>{t.learn.title}</h1>
+        <p>{t.learn.subtitle}</p>
+      </div>
 
-      {loading && <p>{t.common.loading}</p>}
+      {loading && <p className="muted">{t.common.loading}</p>}
 
-      {error && (
-        <div style={{ padding: 12, marginBottom: 16, background: "#fee", border: "1px solid #fcc", borderRadius: 6, color: "#c00" }}>
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-error">{error}</div>}
 
       {!loading && !error && reviewQueue.length > 0 && currentSnippet && (
-        <div style={{ maxWidth: 800 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 8 }}>
-            <strong>
-              {t.learn.progress}: {activeIndex + 1}/{reviewQueue.length}
-            </strong>
+        <div>
+          <div className="row row-between" style={{ marginBottom: 8 }}>
+            <span className="text-sm muted">
+              {t.learn.progress} {activeIndex + 1} / {reviewQueue.length}
+            </span>
+            <StateBadge state={currentSnippet.state || "new"} />
+          </div>
+          <div className="progress" style={{ marginBottom: 16 }}>
+            <div style={{ width: `${((activeIndex + 1) / reviewQueue.length) * 100}%` }} />
           </div>
 
-          <div style={{ border: "1px solid #e5e7eb", borderRadius: 12, padding: 20, background: "#fff", minHeight: 220 }}>
-            <div style={{ marginBottom: 16 }}>
-              <div style={{ marginBottom: 8, color: "#6b7280", fontSize: 14 }}>{t.learn.rawText}</div>
-              <div style={{ whiteSpace: "pre-wrap", color: "#111827", lineHeight: 1.7 }}>
-                {currentSnippet.rawText}
+          <div className="card flashcard">
+            <span className="snippet-section-label">{t.learn.rawText}</span>
+            <div className="flashcard-term">{currentSnippet.rawText}</div>
+
+            {phase !== "empty" && (
+              <div className="snippet-section" style={{ marginTop: 16 }}>
+                <span className="snippet-section-label">
+                  {phase === "context" && t.learn.context}
+                  {phase === "examples" && t.learn.examples}
+                  {phase === "translation" && t.learn.translation}
+                </span>
+                {renderDetailBody()}
               </div>
-            </div>
-
-            <div style={{ borderTop: "1px solid #f3f4f6", paddingTop: 16 }}>
-              <div style={{ marginBottom: 12, color: "#6b7280", fontSize: 14 }}>
-                {phase === "empty" && ""}
-                {phase === "context" && t.learn.context}
-                {phase === "examples" && t.learn.examples}
-                {phase === "translation" && t.learn.translation}
-              </div>
-              {renderDetailBody()}
-            </div>
+            )}
           </div>
 
-          <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
-            <button onClick={() => setPhase("context")}>{t.learn.revealContext}</button>
-            <button onClick={() => setPhase("examples")}>{t.learn.revealExamples}</button>
-            <button onClick={() => setPhase("translation")}>{t.learn.revealTranslation}</button>
+          <div className="row" style={{ marginTop: 14 }}>
+            {phaseButtons.map(({ key, label }) => (
+              <button
+                key={key}
+                onClick={() => setPhase(key)}
+                className={phase === key ? "btn-primary" : ""}
+                aria-pressed={phase === key}
+              >
+                <Eye size={15} aria-hidden="true" />
+                {label}
+              </button>
+            ))}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 16, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 14, color: "#6b7280" }}>{t.state.changeState}:</span>
+
+          <hr className="divider" style={{ margin: "20px 0" }} />
+
+          <div className="row row-between" style={{ gap: 12 }}>
+            <div className="row">
+              <button onClick={goToPreviousSnippet}>
+                <ChevronLeft size={16} aria-hidden="true" />
+                {t.learn.previousSnippet}
+              </button>
+              <button onClick={goToNextSnippet}>
+                {t.learn.nextSnippet}
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
             <StateSelector
               currentState={currentSnippet.state || "new"}
               onChange={handleStateChange}
               disabled={updatingState}
             />
           </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
-            <button onClick={goToPreviousSnippet}>{t.learn.previousSnippet}</button>
-            <button onClick={goToNextSnippet}>{t.learn.nextSnippet}</button>
-          </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
-            <span style={{ color: "#9ca3af", fontSize: 16 }}>{t.learn.keyboardHint}</span>
-          </div>
+          <p className="kbd-hint hide-mobile" style={{ marginTop: 16 }}>{t.learn.keyboardHint}</p>
         </div>
       )}
 
       {!loading && !error && reviewQueue.length === 0 && (
-        <p style={{ color: "#6b7280" }}>{t.learn.noSnippets}</p>
+        <div className="empty-state">{t.learn.noSnippets}</div>
       )}
     </section>
   );

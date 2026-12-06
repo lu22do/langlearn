@@ -3,6 +3,7 @@ import type { SnippetState } from "../../server/models/Snippet.js";
 import { useLocalization } from "../contexts/LocalizationContext";
 import { apiFetch, updateSnippetState } from "../lib/api";
 import StateSelector from "../components/StateSelector";
+import { Sparkles, Check, X, ArrowRight } from "lucide-react";
 
 type QuizQuestion = {
   rawText: string;
@@ -70,29 +71,35 @@ export default function Quiz() {
     }
   };
 
-  if (loading) return <section><h1>{t.quiz.title}</h1><p>{t.common.loading}</p></section>;
-  if (error) return <section><h1>{t.quiz.title}</h1><p style={{ color: 'red' }}>{error}</p></section>;
-  if (!quiz || quiz.length === 0) {
-    return (
-      <section>
+  const header = (
+    <div className="page-header row row-between" style={{ alignItems: "flex-end" }}>
+      <div>
         <h1>{t.quiz.title}</h1>
-        <p style={{ color: "#6b7280", marginBottom: 12 }}>{t.quiz.subtitle}</p>
-        <button onClick={fetchQuiz} style={{ padding: "8px 16px" }}>
-          Generate quiz
-        </button>
-      </section>
-    );
+        <p>{t.quiz.subtitle}</p>
+      </div>
+      <button onClick={fetchQuiz} disabled={loading} className={quiz.length === 0 ? "btn-primary" : ""}>
+        <Sparkles size={15} aria-hidden="true" />
+        Generate quiz
+      </button>
+    </div>
+  );
+
+  if (loading) return <section className="page" style={{ maxWidth: 720 }}>{header}<p className="muted">{t.common.loading}</p></section>;
+  if (error) return <section className="page" style={{ maxWidth: 720 }}>{header}<div className="alert alert-error">{error}</div></section>;
+  if (!quiz || quiz.length === 0) {
+    return <section className="page" style={{ maxWidth: 720 }}>{header}</section>;
   }
 
   if (index >= quiz.length) {
     return (
-      <section>
-        <h1>{t.quiz.title}</h1>
-        <p style={{ color: "#6b7280", marginBottom: 12 }}>{t.quiz.subtitle}</p>
-        <button onClick={fetchQuiz} style={{ padding: "8px 16px", marginBottom: 16 }}>
-          Generate quiz
-        </button>
-        <p style={{ fontWeight: 600 }}>Your score: {score} / {quiz.length}</p>
+      <section className="page" style={{ maxWidth: 720 }}>
+        {header}
+        <div className="card" style={{ textAlign: "center", padding: 36 }}>
+          <div className="muted text-sm">Your score</div>
+          <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: "-0.02em" }}>
+            {score} / {quiz.length}
+          </div>
+        </div>
       </section>
     );
   }
@@ -100,26 +107,46 @@ export default function Quiz() {
   const cur = quiz[index];
 
   return (
-    <section>
-      <h1>{t.quiz.title}</h1>
-      <p style={{ color: "#6b7280", marginBottom: 12 }}>{t.quiz.subtitle}</p>
+    <section className="page" style={{ maxWidth: 720 }}>
+      {header}
 
-      <button onClick={fetchQuiz} style={{ padding: "8px 16px", marginBottom: 16 }}>
-        Generate quiz
-      </button>
+      <div className="row row-between" style={{ marginBottom: 8 }}>
+        <span className="text-sm muted">
+          {index + 1} / {quiz.length}
+        </span>
+        <span className="text-sm muted">
+          {score} <Check size={13} aria-hidden="true" style={{ verticalAlign: "-2px" }} />
+        </span>
+      </div>
+      <div className="progress" style={{ marginBottom: 16 }}>
+        <div style={{ width: `${(index / quiz.length) * 100}%` }} />
+      </div>
 
-      <div style={{ marginTop: 12, padding: 16, border: '1px solid #e5e7eb', borderRadius: 8 }}>
-        <div style={{ fontSize: 14, color: '#6b7280', marginBottom: 8 }}>{cur.rawText}</div>
-        <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>{cur.question}</div>
+      <div className="card">
+        <span className="chip" style={{ marginBottom: 10 }}>{cur.rawText}</span>
+        <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>{cur.question}</div>
 
-        <div style={{ display: 'grid', gap: 8 }}>
+        <div className="quiz-choices">
           {cur.choices.map((c, idx) => {
+            const answered = selected !== null;
             const isSelected = selected === idx;
             const isCorrect = idx === cur.answerIndex;
-            const bg = selected === null ? '#6c6f78ff' : isSelected ? (isCorrect ? '#065f46' : '#b91c1c') : (isCorrect ? '#4e6957ff' : '#828080ff');
+            const stateClass = !answered
+              ? ""
+              : isCorrect
+              ? " is-correct"
+              : isSelected
+              ? " is-wrong"
+              : " is-dimmed";
             return (
-              <button key={idx} onClick={() => onSelect(idx)} disabled={selected !== null}
-                style={{ padding: '10px 12px', borderRadius: 6, border: '1px solid #e5e7eb', background: bg, textAlign: 'left', cursor: selected === null ? 'pointer' : 'default' }}>
+              <button
+                key={idx}
+                onClick={() => onSelect(idx)}
+                disabled={answered}
+                className={`quiz-choice${stateClass}`}
+              >
+                {answered && isCorrect && <Check size={16} aria-hidden="true" />}
+                {answered && isSelected && !isCorrect && <X size={16} aria-hidden="true" />}
                 {c}
               </button>
             );
@@ -127,24 +154,26 @@ export default function Quiz() {
         </div>
 
         {selected !== null && (
-          <div style={{ marginTop: 12 }}>
-            <div style={{ color: selected === cur.answerIndex ? '#065f46' : '#b91c1c', marginBottom: 8, fontWeight: 600 }}>
-              {selected === cur.answerIndex ? 'Correct' : `Incorrect — Correct answer: ${cur.choices[cur.answerIndex]}`}
+          <div style={{ marginTop: 16 }}>
+            <div className={`alert ${selected === cur.answerIndex ? "alert-success" : "alert-error"}`} style={{ marginBottom: 10 }}>
+              <strong>
+                {selected === cur.answerIndex ? 'Correct' : `Incorrect — Correct answer: ${cur.choices[cur.answerIndex]}`}
+              </strong>
+              {cur.explanation && <div style={{ marginTop: 4, color: "#334155" }}>{cur.explanation}</div>}
             </div>
-            {cur.explanation && <div style={{ color: '#374151' }}>{cur.explanation}</div>}
-            {cur.snippetId && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 14, color: '#6b7280' }}>{t.state.changeState}:</span>
+            <div className="row row-between" style={{ gap: 12 }}>
+              {cur.snippetId ? (
                 <StateSelector
                   currentState={cur.snippetState || "new"}
                   onChange={handleStateChange}
                   disabled={updatingState}
                   compact
                 />
-              </div>
-            )}
-            <div style={{ marginTop: 12 }}>
-              <button onClick={next} style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid #e5e7eb' }}>Next</button>
+              ) : <span />}
+              <button onClick={next} className="btn-primary">
+                Next
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
             </div>
           </div>
         )}

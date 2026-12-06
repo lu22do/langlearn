@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { LANGUAGES } from "../../shared/constants/languages";
 import { useLocalization } from "../contexts/LocalizationContext";
 import { apiFetch } from "../lib/api";
+import { Save, RotateCcw } from "lucide-react";
 
 interface SettingsData {
   _id?: string;
@@ -78,155 +79,63 @@ export default function Settings() {
 
   if (loading) {
     return (
-      <section>
-        <h1>{t.settings.title}</h1>
-        <p>{t.common.loading}</p>
+      <section className="page page-narrow">
+        <div className="page-header">
+          <h1>{t.settings.title}</h1>
+        </div>
+        <p className="muted">{t.common.loading}</p>
       </section>
     );
   }
 
+  const fields: Array<{ key: keyof SettingsData; label: string; hint: string }> = [
+    { key: "learningLanguageCode", label: t.settings.learningLanguage, hint: t.settings.learningLanguageDesc },
+    { key: "baseLanguageCode", label: t.settings.baseLanguage, hint: t.settings.baseLanguageDesc },
+    { key: "UILanguageCode", label: t.settings.uiLanguage, hint: t.settings.uiLanguageDesc },
+  ];
+
   return (
-    <section>
-      <h1>{t.settings.title}</h1>
-      <p style={{ color: "#6b7280", marginBottom: 24 }}>
-        {t.settings.subtitle}
-      </p>
+    <section className="page page-narrow">
+      <div className="page-header">
+        <h1>{t.settings.title}</h1>
+        <p>{t.settings.subtitle}</p>
+      </div>
 
-      {error && (
-        <div style={{ padding: 12, marginBottom: 16, background: "#fee", border: "1px solid #fcc", borderRadius: 6, color: "#c00" }}>
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-error">{error}</div>}
 
-      {success && (
-        <div style={{ padding: 12, marginBottom: 16, background: "#efe", border: "1px solid #cfc", borderRadius: 6, color: "#060" }}>
-          {success}
-        </div>
-      )}
+      {success && <div className="alert alert-success">{success}</div>}
 
-      <div style={{ maxWidth: 600, background: "#fff", padding: 24, borderRadius: 8, border: "1px solid #e5e7eb" }}>
-        <div style={{ marginBottom: 24 }}>
-          <label style={{ display: "block", fontWeight: 600, marginBottom: 8, fontSize: 14 }}>
-            {t.settings.learningLanguage}
-          </label>
-          <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 8 }}>
-            {t.settings.learningLanguageDesc}
-          </p>
-          <select
-            value={settings.learningLanguageCode}
-            onChange={(e) => handleChange("learningLanguageCode", e.target.value)}
-            style={{
-              width: "100%",
-              padding: "8px 12px",
-              fontSize: 14,
-              border: "1px solid #d1d5db",
-              borderRadius: 6,
-            }}
-          >
-            {LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.code}>
-                {lang.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className="card">
+        {fields.map(({ key, label, hint }) => (
+          <div className="field" key={key}>
+            <label className="field-label" htmlFor={`setting-${key}`}>{label}</label>
+            <p className="field-hint">{hint}</p>
+            <select
+              id={`setting-${key}`}
+              value={settings[key] as string}
+              onChange={(e) => handleChange(key, e.target.value)}
+            >
+              {LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {lang.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ))}
 
-        <div style={{ marginBottom: 24 }}>
-          <label style={{ display: "block", fontWeight: 600, marginBottom: 8, fontSize: 14 }}>
-            {t.settings.baseLanguage}
-          </label>
-          <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 8 }}>
-            {t.settings.baseLanguageDesc}
-          </p>
-          <select
-            value={settings.baseLanguageCode}
-            onChange={(e) => handleChange("baseLanguageCode", e.target.value)}
-            style={{
-              width: "100%",
-              padding: "8px 12px",
-              fontSize: 14,
-              border: "1px solid #d1d5db",
-              borderRadius: 6,
-            }}
-          >
-            {LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.code}>
-                {lang.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <hr className="divider" style={{ margin: "4px 0 18px" }} />
 
-        <div style={{ marginBottom: 24 }}>
-          <label style={{ display: "block", fontWeight: 600, marginBottom: 8, fontSize: 14 }}>
-            {t.settings.uiLanguage}
-          </label>
-          <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 8 }}>
-            {t.settings.uiLanguageDesc}
-          </p>
-          <select
-            value={settings.UILanguageCode}
-            onChange={(e) => handleChange("UILanguageCode", e.target.value)}
-            style={{
-              width: "100%",
-              padding: "8px 12px",
-              fontSize: 14,
-              border: "1px solid #d1d5db",
-              borderRadius: 6,
-            }}
-          >
-            {LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.code}>
-                {lang.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div style={{ display: "flex", gap: 12 }}>
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            style={{
-              padding: "10px 20px",
-              fontSize: 14,
-              fontWeight: 600,
-              background: "#2563eb",
-              color: "#fff",
-              border: "none",
-              borderRadius: 6,
-              cursor: saving ? "not-allowed" : "pointer",
-              opacity: saving ? 0.6 : 1,
-            }}
-          >
+        <div className="row">
+          <button onClick={handleSave} disabled={saving} className="btn-primary">
+            <Save size={15} aria-hidden="true" />
             {saving ? t.common.saving : t.settings.saveSettings}
           </button>
-          <button
-            onClick={fetchSettings}
-            disabled={saving}
-            style={{
-              padding: "10px 20px",
-              fontSize: 14,
-              fontWeight: 600,
-              background: "#f3f4f6",
-              color: "#374151",
-              border: "1px solid #d1d5db",
-              borderRadius: 6,
-              cursor: saving ? "not-allowed" : "pointer",
-            }}
-          >
+          <button onClick={fetchSettings} disabled={saving} className="btn-ghost">
+            <RotateCcw size={15} aria-hidden="true" />
             {t.settings.reset}
           </button>
         </div>
-      </div>
-
-      <div style={{ marginTop: 32, padding: 16, background: "#f0f9ff", border: "1px solid #bfdbfe", borderRadius: 6 }}>
-        <h3 style={{ marginTop: 0, fontSize: 14, fontWeight: 600 }}>{t.settings.currentSettings}</h3>
-        <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13 }}>
-          <li>{t.settings.learning}: <strong>{LANGUAGES.find(l => l.code === settings.learningLanguageCode)?.name}</strong></li>
-          <li>{t.settings.base}: <strong>{LANGUAGES.find(l => l.code === settings.baseLanguageCode)?.name}</strong></li>
-          <li>{t.settings.ui}: <strong>{LANGUAGES.find(l => l.code === settings.UILanguageCode)?.name}</strong></li>
-        </ul>
       </div>
     </section>
   );

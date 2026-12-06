@@ -4,6 +4,7 @@ import { useSettings } from "../contexts/SettingsContext";
 import { useLocalization } from "../contexts/LocalizationContext";
 import { apiFetch } from "../lib/api";
 import SnippetCard from "../components/SnippetCard";
+import { Sparkles, Save } from "lucide-react";
 
 type Snippet = Pick<ISnippet, 'rawText' | 'languageCode' | 'sourceContext'> & { _id?: string };
 
@@ -160,13 +161,13 @@ export default function Home() {
   }, [selectedText]);
 
   return (
-    <section>
-      <h1>{t.home.title}</h1>
-      <p style={{ color: "#6b7280", marginBottom: 24 }}>
-        {t.home.subtitle}
-      </p>
+    <section className="page">
+      <div className="page-header">
+        <h1>{t.home.title}</h1>
+        <p>{t.home.subtitle}</p>
+      </div>
 
-      <div style={{ marginBottom: 24 }}>
+      <div className="prompt-box" style={{ marginBottom: 20 }}>
         <textarea
           ref={textAreaRef}
           value={prompt}
@@ -179,132 +180,63 @@ export default function Home() {
             setTimeout(handleTextSelect, 150);
           }}
           placeholder={t.home.placeholder}
-          style={{
-            width: "100%",
-            minHeight: 200,
-            padding: 12,
-            fontSize: 14,
-            fontFamily: "monospace",
-            border: "1px solid #d1d5db",
-            borderRadius: 6,
-            resize: "vertical",
-          }}
         />
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }}>
-          <span style={{ fontSize: 13, color: charCount > MAX_CHARS * 0.9 ? "#dc2626" : "#6b7280" }}>
-            {charCount.toLocaleString()} / {MAX_CHARS.toLocaleString()} {t.home.characters}
-          </span>
+        <div className="text-xs" style={{ marginTop: 6, textAlign: "right", color: charCount > MAX_CHARS * 0.9 ? "var(--color-danger)" : "var(--color-text-subtle)" }}>
+          {charCount.toLocaleString()} / {MAX_CHARS.toLocaleString()} {t.home.characters}
         </div>
       </div>
 
       {selection && selectedText && (
-        <div
-          style={{
-            marginBottom: 24,
-            padding: 12,
-            background: "#f0f9ff",
-            borderRadius: 6,
-            border: "1px solid #bfdbfe",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 12,
-          }}
-        >
-          <div style={{ flex: 1, minWidth: 180, display: "flex", alignItems: "center", gap: 8 }}>
-            <label htmlFor="snippet-text" style={{ margin: 0, fontWeight: 600, whiteSpace: "nowrap" }}>
-              {t.home.selected}:
-            </label>
-            <input
-              id="snippet-text"
-              type="text"
-              value={editedText}
-              maxLength={500}
-              onChange={(e) => setEditedText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !analyzing && editedText.trim()) {
-                  e.preventDefault();
-                  createSnippet();
-                }
-              }}
-              style={{ margin: 0, padding: "6px 6px", fontSize: 14, flex: 1, minWidth: 0 }}
-            />
-          </div>
+        <div className="selection-bar">
+          <label htmlFor="snippet-text">{t.home.selected}</label>
+          <input
+            id="snippet-text"
+            type="text"
+            value={editedText}
+            maxLength={500}
+            onChange={(e) => setEditedText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !analyzing && editedText.trim()) {
+                e.preventDefault();
+                createSnippet();
+              }
+            }}
+          />
           <button
             onClick={createSnippet}
             disabled={analyzing || !editedText.trim()}
-            style={{ padding: "8px 16px", fontSize: 14, margin: 0 }}
+            className="btn-primary"
           >
+            <Sparkles size={15} aria-hidden="true" />
             {analyzing ? t.home.analyzing : t.home.createSnippet}
           </button>
         </div>
       )}
 
-      {error && (
-        <div style={{ padding: 12, marginBottom: 16, background: "#fee", border: "1px solid #fcc", borderRadius: 6, color: "#c00" }}>
-          {error}
-        </div>
-      )}
+      {error && <div className="alert alert-error">{error}</div>}
 
-      {success && (
-        <div style={{ padding: 12, marginBottom: 16, background: "#efe", border: "1px solid #cfc", borderRadius: 6, color: "#060" }}>
-          {success}
-        </div>
-      )}
+      {success && <div className="alert alert-success">{success}</div>}
 
       {pendingSnippet && (
         <div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-            <h2 style={{ margin: 0 }}>{t.home.pendingSnippet}</h2>
+          <div className="section-header">
+            <h2>{t.home.pendingSnippet}</h2>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div
-              style={{
-                padding: 16,
-                border: "2px solid #3b82f6",
-                borderRadius: 8,
-                background: "#eff6ff",
-              }}
-            >
-              <SnippetCard snippet={pendingSnippet} saving={saving} />
+          <SnippetCard snippet={pendingSnippet} saving={saving} />
 
-              <div style={{ display: "flex", gap: 8, marginTop: 16, paddingTop: 16, borderTop: "1px solid #bfdbfe" }}>
-                <button
-                  onClick={() => saveSnippet(pendingSnippet)}
-                  disabled={saving}
-                  style={{
-                    padding: "8px 16px",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    background: "#2563eb",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 6,
-                    cursor: saving ? "not-allowed" : "pointer",
-                    opacity: saving ? 0.6 : 1
-                  }}
-                >
-                  {saving ? t.common.saving : t.home.saveSnippet}
-                </button>
-                <button
-                  onClick={() => setPendingSnippet(null)}
-                  style={{
-                    padding: "8px 16px",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    background: "#f3f4f6",
-                    color: "#374151",
-                    border: "1px solid #d1d5db",
-                    borderRadius: 6,
-                    cursor: "pointer"
-                  }}
-                >
-                  {t.common.cancel}
-                </button>
-              </div>
-            </div>
+          <div className="row" style={{ marginTop: 14 }}>
+            <button
+              onClick={() => saveSnippet(pendingSnippet)}
+              disabled={saving}
+              className="btn-primary"
+            >
+              <Save size={15} aria-hidden="true" />
+              {saving ? t.common.saving : t.home.saveSnippet}
+            </button>
+            <button onClick={() => setPendingSnippet(null)} className="btn-ghost">
+              {t.common.cancel}
+            </button>
           </div>
         </div>
       )}

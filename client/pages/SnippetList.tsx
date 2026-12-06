@@ -4,6 +4,7 @@ import type { ISnippet, SnippetState } from "../../server/models/Snippet.js";
 import { useLocalization } from "../contexts/LocalizationContext";
 import { apiFetch } from "../lib/api";
 import { StateBadge } from "../components/StateSelector";
+import { Search, RefreshCw, Trash2 } from "lucide-react";
 
 type Snippet = Omit<ISnippet, keyof Document> & { _id?: string };
 
@@ -119,92 +120,94 @@ export default function SnippetList() {
   };
 
   return (
-    <section>
-      <h1>{t.snippetList.title}</h1>
-      <p style={{ color: "#6b7280", marginBottom: 24 }}>
-        {t.snippetList.subtitle}
-      </p>
+    <section className="page">
+      <div className="page-header">
+        <h1>{t.snippetList.title}</h1>
+        <p>{t.snippetList.subtitle}</p>
+      </div>
 
-      {error && (
-        <div style={{ padding: 12, marginBottom: 16, background: "#fee", border: "1px solid #fcc", borderRadius: 6, color: "#c00" }}>
-          {error}
+      {error && <div className="alert alert-error">{error}</div>}
+
+      {success && <div className="alert alert-success">{success}</div>}
+
+      {/* Toolbar: search + state filter + refresh */}
+      <div className="row" style={{ marginBottom: 20, alignItems: "stretch" }}>
+        <div className="search-input" style={{ flex: "1 1 260px" }}>
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setQuery("");
+            }}
+            placeholder={t.snippetList.searchPlaceholder}
+            aria-label={t.snippetList.searchPlaceholder}
+          />
         </div>
-      )}
-
-      {success && (
-        <div style={{ padding: 12, marginBottom: 16, background: "#efe", border: "1px solid #cfc", borderRadius: 6, color: "#060" }}>
-          {success}
-        </div>
-      )}
-
-      <div style={{ marginBottom: 16 }}>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setQuery("");
-          }}
-          placeholder={t.snippetList.searchPlaceholder}
-          aria-label={t.snippetList.searchPlaceholder}
-          style={{ margin: 0 }}
-        />
+        <details ref={filterRef} className="dropdown" style={{ flex: "0 1 230px" }}>
+          <summary aria-label={t.state.filterByState}>
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {selectedStates.length === 0
+                ? "—"
+                : selectedStates.length === ALL_STATES.length
+                ? t.state.all
+                : ALL_STATES.filter((s) => selectedStates.includes(s)).map((s) => stateLabels[s]).join(", ")}
+            </span>
+          </summary>
+          <ul>
+            {ALL_STATES.map((state) => (
+              <li key={state}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={selectedStates.includes(state)}
+                    onChange={() => toggleState(state)}
+                  />
+                  {stateLabels[state]}
+                </label>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <button
+          onClick={fetchSnippets}
+          disabled={loading}
+          className="btn-icon"
+          style={{ padding: "0 10px" }}
+          title={t.common.refresh}
+          aria-label={t.common.refresh}
+        >
+          <RefreshCw size={16} aria-hidden="true" />
+        </button>
       </div>
 
       {/* Saved Snippets List */}
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 12 }}>
-          <h2 style={{ margin: 0 }}>
-            {t.snippetList.savedSnippets} (
-            {normalizedQuery ? `${filteredSnippets.length} / ${savedSnippets.length}` : savedSnippets.length})
+        <div className="section-header">
+          <h2>
+            {t.snippetList.savedSnippets}{" "}
+            <span className="muted" style={{ fontWeight: 500 }}>
+              {normalizedQuery ? `${filteredSnippets.length} / ${savedSnippets.length}` : savedSnippets.length}
+            </span>
           </h2>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 14, color: "#6b7280" }}>{t.state.filterByState}:</span>
-            <details ref={filterRef} className="dropdown" style={{ margin: 0, minWidth: 220 }}>
-              <summary style={{ fontSize: 14 }}>
-                {selectedStates.length === 0
-                  ? "—"
-                  : selectedStates.length === ALL_STATES.length
-                  ? t.state.all
-                  : ALL_STATES.filter((s) => selectedStates.includes(s)).map((s) => stateLabels[s]).join(", ")}
-              </summary>
-              <ul>
-                {ALL_STATES.map((state) => (
-                  <li key={state}>
-                    <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, margin: 0, cursor: "pointer" }}>
-                      <input
-                        type="checkbox"
-                        checked={selectedStates.includes(state)}
-                        onChange={() => toggleState(state)}
-                        style={{ margin: 0 }}
-                      />
-                      {stateLabels[state]}
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            </details>
-            <button onClick={fetchSnippets} disabled={loading} style={{ padding: "8px 16px", margin: 0 }}>
-              {loading ? t.common.loading : t.common.refresh}
-            </button>
-          </div>
         </div>
 
         {loading ? (
-          <p>{t.common.loading}</p>
+          <p className="muted">{t.common.loading}</p>
         ) : savedSnippets.length === 0 ? (
-          <p style={{ color: "#6b7280" }}>{t.snippetList.noSnippets}</p>
+          <div className="empty-state">{t.snippetList.noSnippets}</div>
         ) : filteredSnippets.length === 0 ? (
-          <p style={{ color: "#6b7280" }}>{t.snippetList.noSearchResults}</p>
+          <div className="empty-state">{t.snippetList.noSearchResults}</div>
         ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", background: "#fff" }}>
+          <div className="table-wrapper">
+            <table className="table">
               <thead>
-                <tr style={{ borderBottom: "1px solid #e5e7eb", textAlign: "left" }}>
-                  <th style={{ padding: "12px 10px", fontSize: 13, color: "#6b7280" }}>{t.snippetList.snippet}</th>
-                  <th style={{ padding: "12px 10px", fontSize: 13, color: "#6b7280" }}>{t.state.state}</th>
-                  <th style={{ padding: "12px 10px", fontSize: 13, color: "#6b7280" }}>{t.snippetCard.contextOrExample}</th>
-                  <th style={{ padding: "12px 10px", width: 80 }}></th>
+                <tr>
+                  <th>{t.snippetList.snippet}</th>
+                  <th>{t.state.state}</th>
+                  <th className="hide-mobile">{t.snippetCard.contextOrExample}</th>
+                  <th style={{ width: 48 }}></th>
                 </tr>
               </thead>
               <tbody>
@@ -213,33 +216,25 @@ export default function SnippetList() {
                   return (
                     <tr
                       key={snippet._id}
+                      className="clickable"
                       onClick={() => handleCardClick(snippet._id)}
-                      style={{ borderBottom: "1px solid #f3f4f6", cursor: "pointer", transition: "background 0.2s" }}
-                      onMouseEnter={(event) => {
-                        event.currentTarget.style.background = "#f9fafb";
-                      }}
-                      onMouseLeave={(event) => {
-                        event.currentTarget.style.background = "transparent";
-                      }}
                     >
-                      <td style={{ padding: "12px 10px", fontSize: 16, fontWeight: 600, color: "#111827" }}>
-                        {snippet.rawText}
+                      <td style={{ fontWeight: 600 }}>{snippet.rawText}</td>
+                      <td>
+                        <StateBadge state={snippet.state || "new"} />
                       </td>
-                      <td style={{ padding: "12px 10px" }}>
-                        <StateBadge state={snippet.state || "new"} compact />
+                      <td className="hide-mobile muted">
+                        <div className="cell-truncate">{previewText}</div>
                       </td>
-                      <td style={{ padding: "12px 10px", fontSize: 15, color: "#4b5563", maxWidth: "40vw" }}>
-                        <div style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {previewText}
-                        </div>
-                      </td>
-                      <td style={{ padding: "12px 10px" }} onClick={(event) => event.stopPropagation()}>
+                      <td onClick={(event) => event.stopPropagation()} style={{ textAlign: "right" }}>
                         <button
                           onClick={() => deleteSnippet(snippet._id)}
                           disabled={saving}
-                          style={{ padding: "6px 10px", fontSize: 12 }}
+                          className="btn-ghost btn-icon"
+                          title={t.common.delete}
+                          aria-label={t.common.delete}
                         >
-                          {t.common.delete}
+                          <Trash2 size={16} aria-hidden="true" />
                         </button>
                       </td>
                     </tr>
