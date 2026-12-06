@@ -52,6 +52,8 @@ export const de: TranslationKeys = {
     snippetDeleted: "Schnipsel gelöscht",
     failedToLoad: "Laden der Schnipsel fehlgeschlagen",
     failedToDelete: "Löschen des Schnipsels fehlgeschlagen",
+    searchPlaceholder: "Schnipsel suchen (Text, Lemma oder Übersetzung)...",
+    noSearchResults: "Keine Schnipsel entsprechen Ihrer Suche.",
   },
 
   snippet: {

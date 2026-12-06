@@ -52,6 +52,8 @@ export const ja: TranslationKeys = {
     snippetDeleted: "スニペットを削除しました",
     failedToLoad: "スニペットの読み込みに失敗しました",
     failedToDelete: "スニペットの削除に失敗しました",
+    searchPlaceholder: "スニペットを検索（テキスト、見出し語、翻訳）...",
+    noSearchResults: "検索に一致するスニペットはありません。",
   },
 
   snippet: {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import type { ISnippet, SnippetState } from "../../server/models/Snippet.js";
 import { useLocalization } from "../contexts/LocalizationContext";
@@ -9,6 +9,14 @@ type Snippet = Omit<ISnippet, keyof Document> & { _id?: string };
 
 const ALL_STATES: SnippetState[] = ["new", "still learning", "known"];
 
+// Case- and accent-insensitive normalization ("école" matches "ecole", "über" matches "uber")
+function normalizeForSearch(value?: string): string {
+  return (value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
 export default function SnippetList() {
   const { t } = useLocalization();
   const navigate = useNavigate();
@@ -18,6 +26,15 @@ export default function SnippetList() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [selectedStates, setSelectedStates] = useState<SnippetState[]>(["new", "still learning"]);
+  const [query, setQuery] = useState("");
+
+  const normalizedQuery = normalizeForSearch(query.trim());
+  const filteredSnippets = useMemo(() => {
+    if (!normalizedQuery) return savedSnippets;
+    return savedSnippets.filter((s) =>
+      [s.rawText, s.lemma, s.translation].some((field) => normalizeForSearch(field).includes(normalizedQuery))
+    );
+  }, [savedSnippets, normalizedQuery]);
 
   const stateLabels: Record<SnippetState, string> = {
     new: t.state.new,
@@ -120,10 +137,27 @@ export default function SnippetList() {
         </div>
       )}
 
+      <div style={{ marginBottom: 16 }}>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setQuery("");
+          }}
+          placeholder={t.snippetList.searchPlaceholder}
+          aria-label={t.snippetList.searchPlaceholder}
+          style={{ margin: 0 }}
+        />
+      </div>
+
       {/* Saved Snippets List */}
       <div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 12 }}>
-          <h2 style={{ margin: 0 }}>{t.snippetList.savedSnippets} ({savedSnippets.length})</h2>
+          <h2 style={{ margin: 0 }}>
+            {t.snippetList.savedSnippets} (
+            {normalizedQuery ? `${filteredSnippets.length} / ${savedSnippets.length}` : savedSnippets.length})
+          </h2>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <span style={{ fontSize: 14, color: "#6b7280" }}>{t.state.filterByState}:</span>
             <details ref={filterRef} className="dropdown" style={{ margin: 0, minWidth: 220 }}>
@@ -160,6 +194,8 @@ export default function SnippetList() {
           <p>{t.common.loading}</p>
         ) : savedSnippets.length === 0 ? (
           <p style={{ color: "#6b7280" }}>{t.snippetList.noSnippets}</p>
+        ) : filteredSnippets.length === 0 ? (
+          <p style={{ color: "#6b7280" }}>{t.snippetList.noSearchResults}</p>
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", background: "#fff" }}>
@@ -172,7 +208,7 @@ export default function SnippetList() {
                 </tr>
               </thead>
               <tbody>
-                {savedSnippets.map((snippet) => {
+                {filteredSnippets.map((snippet) => {
                   const previewText = getPreviewText(snippet);
                   return (
                     <tr

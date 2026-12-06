@@ -52,6 +52,8 @@ export const fr: TranslationKeys = {
     snippetDeleted: "Extrait supprimé",
     failedToLoad: "Échec du chargement des extraits",
     failedToDelete: "Échec de la suppression de l'extrait",
+    searchPlaceholder: "Rechercher des extraits (texte, lemme ou traduction)...",
+    noSearchResults: "Aucun extrait ne correspond à votre recherche.",
   },
 
   snippet: {

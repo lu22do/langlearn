@@ -54,6 +54,8 @@ export const en = {
     snippetDeleted: "Snippet deleted",
     failedToLoad: "Failed to load snippets",
     failedToDelete: "Failed to delete snippet",
+    searchPlaceholder: "Search snippets (text, lemma or translation)...",
+    noSearchResults: "No snippets match your search.",
   },
 
   // Snippet detail page
