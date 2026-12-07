@@ -330,6 +330,10 @@ label {
   max-width: 640px;
 }
 
+.page-wide {
+  max-width: 1400px;
+}
+
 .page-header {
   margin-bottom: 24px;
 }
@@ -476,6 +480,10 @@ label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.page-wide .cell-truncate {
+  max-width: 55vw;
 }
 
 /* ---------- Dropdown (details/summary) ---------- */
@@ -1101,7 +1109,8 @@ details.dropdown > ul li label:hover {
     padding: 16px;
   }
 
-  .cell-truncate {
+  .cell-truncate,
+  .page-wide .cell-truncate {
     max-width: 30vw;
   }
 

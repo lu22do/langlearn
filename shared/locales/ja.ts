@@ -131,6 +131,7 @@ export const ja: TranslationKeys = {
     noExamples: "例文はありません。",
     noTranslation: "翻訳はありません。",
     noSnippets: "まだ復習用のスニペットがありません。",
+    openSnippet: "詳細",
   },
 
   quiz: {

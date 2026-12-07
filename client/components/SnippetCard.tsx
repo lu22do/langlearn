@@ -112,11 +112,7 @@ export default function SnippetCard({ snippet, onDelete, saving }: SnippetCardPr
       {snippet.sourceContext && (
         <div className="snippet-section">
           <span className="snippet-section-label">{t.snippetCard.context}</span>
-          <p>
-            {snippet.sourceContext.length > 200
-              ? snippet.sourceContext.substring(0, 200) + "…"
-              : snippet.sourceContext}
-          </p>
+          <p style={{ whiteSpace: "pre-wrap" }}>{snippet.sourceContext}</p>
         </div>
       )}
 

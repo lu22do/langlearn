@@ -137,6 +137,7 @@ export const en = {
     noExamples: "No examples available.",
     noTranslation: "No translation available.",
     noSnippets: "No snippets are available for review yet.",
+    openSnippet: "Details",
   },
 
   // Quiz page

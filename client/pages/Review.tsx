@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { ISnippet, SnippetState } from "../../server/models/Snippet.js";
 import Example from "../components/Example";
 import StateSelector, { StateBadge } from "../components/StateSelector";
-import { Eye, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { Eye, ChevronLeft, ChevronRight, RefreshCw, ExternalLink } from "lucide-react";
 import { useLocalization } from "../contexts/LocalizationContext";
 import { apiFetch, updateSnippetState } from "../lib/api";
 
@@ -46,6 +47,7 @@ function getPreviousPhase(phase: ReviewPhase): ReviewPhase {
 
 export default function Review() {
   const { t } = useLocalization();
+  const navigate = useNavigate();
   const [snippets, setSnippets] = useState<SnippetType[]>([]);
   const [reviewQueue, setReviewQueue] = useState<SnippetType[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -265,11 +267,23 @@ export default function Review() {
                 <ChevronRight size={16} aria-hidden="true" />
               </button>
             </div>
-            <StateSelector
-              currentState={currentSnippet.state || "new"}
-              onChange={handleStateChange}
-              disabled={updatingState}
-            />
+            <div className="row">
+              <StateSelector
+                currentState={currentSnippet.state || "new"}
+                onChange={handleStateChange}
+                disabled={updatingState}
+              />
+              {currentSnippet._id && (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/snippets/${currentSnippet._id}`)}
+                  title={t.snippet.title}
+                >
+                  {t.learn.openSnippet}
+                  <ExternalLink size={15} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
           <p className="kbd-hint hide-mobile" style={{ marginTop: 16 }}>{t.learn.keyboardHint}</p>
         </div>

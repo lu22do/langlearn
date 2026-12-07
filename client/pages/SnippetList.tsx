@@ -201,7 +201,7 @@ export default function SnippetList() {
   };
 
   return (
-    <section className="page">
+    <section className="page page-wide">
       <div className="page-header row row-between" style={{ alignItems: "flex-end" }}>
         <div>
           <h1>{t.snippetList.title}</h1>

@@ -131,6 +131,7 @@ export const fr: TranslationKeys = {
     noExamples: "Aucun exemple disponible.",
     noTranslation: "Aucune traduction disponible.",
     noSnippets: "Aucun extrait n'est encore disponible pour la révision.",
+    openSnippet: "Détails",
   },
 
   quiz: {
