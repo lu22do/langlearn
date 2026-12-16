@@ -16,6 +16,14 @@ mongoose.connect(MONGODB_URI)
   .then(() => console.log("Connected to MongoDB"))
   .catch((err) => console.error("MongoDB connection error:", err));
 
+// In production, tell vite-express where the built client lives so it doesn't
+// need Vite (a dev dependency) at runtime.
+if (process.env.NODE_ENV === "production") {
+  ViteExpress.config({
+    inlineViteConfig: { root: "client", base: "/", build: { outDir: "dist" } },
+  });
+}
+
 // Register all API routes
 registerSettingsRoutes(app);
 registerSnippetRoutes(app);
