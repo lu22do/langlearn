@@ -67,7 +67,7 @@ gcloud run deploy langlearn \
   --region europe-west1 \
   --allow-unauthenticated \
   --set-secrets MONGODB_URI=MONGODB_URI:latest,OPENAI_API_KEY=OPENAI_API_KEY:latest \
-  --set-env-vars FIREBASE_PROJECT_ID=YOUR_FIREBASE_PROJECT_ID,OPENAI_MODEL=gpt-4o-mini \
+  --set-env-vars FIREBASE_PROJECT_ID=YOUR_FIREBASE_PROJECT_ID,OPENAI_MODEL=gpt-6-luna \
   --memory 512Mi --cpu 1 --cpu-boost \
   --min-instances 0 --max-instances 2 \
   --timeout 300

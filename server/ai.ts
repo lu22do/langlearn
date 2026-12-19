@@ -2,7 +2,9 @@ import OpenAI from "openai";
 import { getLanguageName } from "../shared/constants/languages.js";
 
 const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-4.1-mini";
+const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-6-luna";
+const REASONING_PARAMS: Pick<OpenAI.Chat.ChatCompletionCreateParamsNonStreaming, "reasoning_effort"> =
+  OPENAI_MODEL.startsWith("gpt-4") ? {} : { reasoning_effort: "none" };
 
 interface AnalysisResult {
   contextualExplanation: string;
@@ -45,6 +47,7 @@ export async function analyzeSnippet(
   // Prepare both requests and execute them in parallel to reduce latency
   const jsonPromise = client.chat.completions.create({
     model: OPENAI_MODEL,
+    ...REASONING_PARAMS,
     messages: [
       {
         role: "system",
@@ -102,6 +105,7 @@ Provide:
 
   const markdownPromise = client.chat.completions.create({
     model: OPENAI_MODEL,
+    ...REASONING_PARAMS,
     messages: [
       {
         role: "system",
@@ -167,6 +171,7 @@ export async function generateQuiz(
 
   const response = await client.chat.completions.create({
     model: OPENAI_MODEL,
+    ...REASONING_PARAMS,
     messages: [
       { role: "system", content: `You are a language learning quiz author. Generate concise quiz questions in ${ui_language}.` },
       { role: "user", content: userPrompt }
