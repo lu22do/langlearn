@@ -17,7 +17,7 @@ import Settings from "./pages/Settings";
 
 function AppContent() {
   const { t } = useLocalization();
-  const { user, loading: authLoading, error: authError, isConfigured, signInWithGoogle, signOut } = useAuth();
+  const { user, loading: authLoading, accessDenied, error: authError, isConfigured, signInWithGoogle, signOut } = useAuth();
 
   if (authLoading) {
     return (
@@ -53,6 +53,26 @@ function AppContent() {
           {authError && (
             <div className="alert alert-error" style={{ marginTop: 16, marginBottom: 0 }}>{authError}</div>
           )}
+        </div>
+      </div>
+    );
+  }
+
+  if (accessDenied) {
+    return (
+      <div className="center-screen">
+        <div className="card signin-card">
+          <span className="brand-mark">
+            <Languages size={26} aria-hidden="true" />
+          </span>
+          <h1 style={{ fontSize: 24 }}>LangLearn</h1>
+          <div className="alert alert-error" style={{ textAlign: "left" }}>
+            The account <strong>{user.email}</strong> is not authorized to use this app.
+          </div>
+          <button onClick={signOut} className="btn-lg btn-block">
+            <LogOut size={17} aria-hidden="true" />
+            Sign out and use another account
+          </button>
         </div>
       </div>
     );

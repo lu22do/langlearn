@@ -36,6 +36,29 @@ function ensureFirebaseAdminInitialized() {
 
 ensureFirebaseAdminInitialized();
 
+// Comma-separated list of Google account emails allowed to use the app.
+// If empty/unset, any signed-in user is allowed (handy for local dev).
+const ALLOWED_EMAILS = new Set(
+  (process.env.ALLOWED_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+);
+
+if (ALLOWED_EMAILS.size === 0) {
+  console.warn(
+    "ALLOWED_EMAILS is not set: any Google account can sign in and use the API."
+  );
+} else {
+  console.log(`Access restricted to ${ALLOWED_EMAILS.size} allowed email(s).`);
+}
+
+function isEmailAllowed(email: string | undefined, verified: boolean | undefined) {
+  if (ALLOWED_EMAILS.size === 0) return true;
+  if (!email || !verified) return false;
+  return ALLOWED_EMAILS.has(email.toLowerCase());
+}
+
 export async function requireAuth(
   req: Request,
   res: Response,
@@ -53,6 +76,10 @@ export async function requireAuth(
 
   try {
     const decoded = await getAuth().verifyIdToken(idToken);
+    if (!isEmailAllowed(decoded.email, decoded.email_verified)) {
+      console.warn(`Rejected sign-in from non-allowed account: ${decoded.email ?? decoded.uid}`);
+      return res.status(403).json({ error: "not_allowed" });
+    }
     req.userId = decoded.uid;
     req.userEmail = decoded.email;
     next();

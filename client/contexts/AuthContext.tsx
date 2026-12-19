@@ -16,6 +16,7 @@ import { auth, googleProvider, isFirebaseConfigured } from "../lib/firebase";
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  accessDenied: boolean;
   error: string | null;
   isConfigured: boolean;
   signInWithGoogle: () => Promise<void>;
@@ -23,6 +24,21 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Asks the server whether this account is on the allowlist (403 = not allowed).
+// Other failures (e.g. network) don't block the UI; API calls will surface them.
+async function checkAccessDenied(user: User): Promise<boolean> {
+  try {
+    const token = await user.getIdToken();
+    const res = await fetch("/api/me", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.status === 403;
+  } catch (err) {
+    console.error("Access check failed:", err);
+    return false;
+  }
+}
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -37,6 +53,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(isFirebaseConfigured);
+  const [accessDenied, setAccessDenied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,7 +64,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 
     const unsubscribe = onAuthStateChanged(
       auth,
-      (firebaseUser) => {
+      async (firebaseUser) => {
+        setLoading(true);
+        setAccessDenied(firebaseUser ? await checkAccessDenied(firebaseUser) : false);
         setUser(firebaseUser);
         setLoading(false);
       },
@@ -91,6 +110,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       value={{
         user,
         loading,
+        accessDenied,
         error,
         isConfigured: isFirebaseConfigured,
         signInWithGoogle,

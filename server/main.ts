@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import ViteExpress from "vite-express";
 import { registerSnippetRoutes } from "./api/SnippetAPI.js";
 import { registerSettingsRoutes } from "./api/SettingsAPI.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -25,6 +26,10 @@ if (process.env.NODE_ENV === "production") {
 }
 
 // Register all API routes
+// Lets the client check whether the signed-in account is allowed (403 if not).
+app.get("/api/me", requireAuth, (req, res) => {
+  res.json({ uid: req.userId, email: req.userEmail });
+});
 registerSettingsRoutes(app);
 registerSnippetRoutes(app);
 

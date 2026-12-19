@@ -80,6 +80,10 @@ Run the same command again to deploy new code.
 
 - **Firebase Console → Authentication → Settings → Authorized domains**: add the `*.run.app`
   domain, otherwise Google Sign-In will be rejected.
+- **Restrict who can use the app**: set the env var `ALLOWED_EMAILS` to a comma-separated list
+  of Google account emails (e.g. `me@gmail.com,friend@gmail.com`). To change it: Cloud Run →
+  your service → **Edit & deploy new revision** → Variables & Secrets → edit → **Deploy**.
+  If it's empty or missing, **any** Google account can sign in.
 - Optional: set a **budget alert** in Google Cloud Billing (e.g. €5) for peace of mind.
 - Optional: `--min-instances 1` removes cold starts entirely, but you pay for the idle instance.
 
