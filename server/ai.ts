@@ -167,7 +167,7 @@ export async function generateQuiz(
     .map((s, i) => `#${i + 1} (${s.languageCode || "unknown"}): ${s.rawText}`)
     .join("\n\n");
 
-  const userPrompt = `Create a quiz of ${snippets.length} ${format} questions based on the following snippets. Respond with a JSON object containing a single property "questions" which is an array of objects. Each object should contain: rawText, question (in ${ui_language}), choices (array of ${numChoices} strings), answerIndex (0-based), and a short explanation (in ${ui_language}).\n\nSnippets:\n${payload}\n\nRules:\n- For multiple_choice, provide exactly ${numChoices} choices and ensure one is correct.\n- Keep questions concise and learner-focused.\n- Make distractors plausible and similar in meaning to the correct answer.`;
+  const userPrompt = `Create a quiz of ${snippets.length} ${format} questions based on the following snippets. Respond with a JSON object containing a single property "questions" which is an array of objects. Each object should contain: rawText, question (in ${ui_language}), choices (array of ${numChoices} strings), answerIndex (0-based), and a short explanation (in ${ui_language}).\n\nSnippets:\n${payload}\n\nRules:\n- For multiple_choice, provide exactly ${numChoices} choices and ensure one is correct.\n- Keep questions concise and learner-focused.\n- Make distractors plausible and similar in meaning to the correct answer.\n- In the explanation, refer to the correct answer by its text, never by its position or letter (choices will be shuffled).`;
 
   const response = await client.chat.completions.create({
     model: OPENAI_MODEL,
@@ -213,7 +213,34 @@ export async function generateQuiz(
   const content = response.choices?.[0]?.message?.content;
   if (!content) throw new Error("No content from quiz generation");
 
-  return parseQuizContent(content);
+  // Models tend to put the correct answer first, so shuffle the choices ourselves.
+  return parseQuizContent(content)
+    .filter(isValidQuestion)
+    .map(shuffleChoices);
+}
+
+function isValidQuestion(q: QuizQuestion): boolean {
+  return (
+    Array.isArray(q.choices) &&
+    q.choices.length >= 2 &&
+    Number.isInteger(q.answerIndex) &&
+    q.answerIndex >= 0 &&
+    q.answerIndex < q.choices.length
+  );
+}
+
+// Fisher-Yates shuffle of the choices, keeping answerIndex pointing at the correct one.
+export function shuffleChoices(q: QuizQuestion): QuizQuestion {
+  const order = q.choices.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return {
+    ...q,
+    choices: order.map((i) => q.choices[i]),
+    answerIndex: order.indexOf(q.answerIndex),
+  };
 }
 
 export function parseQuizContent(c: string): QuizQuestion[] {
