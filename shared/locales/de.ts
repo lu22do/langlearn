@@ -151,4 +151,30 @@ export const de: TranslationKeys = {
     all: "Alle",
     filterByState: "Filter",
   },
+
+  help: {
+    button: "Hilfe",
+    backToHome: "Zurück zur Startseite",
+    title: "So funktioniert LangLearn",
+    subtitle: "Verwandeln Sie echte Texte in strukturierte Sprachschnipsel zum Wiederholen und Üben.",
+    whatIsSnippetTitle: "Was ist ein Schnipsel?",
+    whatIsSnippetPoints: [
+      "Ein Schnipsel ist ein Wort, eine Wendung oder ein Ausdruck, den Sie lernen möchten — gespeichert zusammen mit dem Originaltext als Kontext.",
+      "Beim Erstellen generiert die KI kontextuelle Erklärungen, Beispielsätze mit Übersetzungen, Grammatik- und Verwendungshinweise sowie eine Übersetzung in Ihre Basissprache.",
+      "Jeder Schnipsel hat einen Lernstatus — Neu, Wird gelernt oder Gelernt (archiviert) — damit Sie sich auf noch nicht beherrschte Inhalte konzentrieren können.",
+    ],
+    howToCreateTitle: "So erstellen Sie einen Schnipsel",
+    howToCreatePoints: [
+      "Fügen Sie einen beliebigen Text (Satz, Absatz oder Auszug) in das Textfeld auf der Startseite ein.",
+      "Markieren Sie das Wort oder die Wendung, die Sie lernen möchten, im Textfeld.",
+      "Passen Sie den markierten Text bei Bedarf in der erscheinenden Leiste an und klicken Sie auf Schnipsel erstellen.",
+      "Prüfen Sie die generierte Karte und klicken Sie auf Schnipsel speichern, um ihn Ihrer Sammlung hinzuzufügen.",
+    ],
+    practiceTitle: "Wiederholen & Üben",
+    practicePoints: [
+      "Schnipsel: Durchsuchen, filtern Sie nach Lernstatus oder importieren Sie Wörter per CSV-Datei.",
+      "Wiederholung: Karteikarten-Modus mit schrittweisen Hinweisen (Kontext → Beispiele → Übersetzung) und schneller Statusänderung.",
+      "Quiz: KI-generierte Multiple-Choice-Quiz auf Basis der Schnipsel, die Sie noch lernen.",
+    ],
+  },
 };

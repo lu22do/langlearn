@@ -14,6 +14,7 @@ import Snippet from "./pages/Snippet";
 import Review from "./pages/Review";
 import Quiz from "./pages/Quiz";
 import Settings from "./pages/Settings";
+import Help from "./pages/Help";
 
 function AppContent() {
   const { t } = useLocalization();
@@ -154,6 +155,7 @@ function AppContent() {
             <Route path="/review" element={<Review />} />
             <Route path="/quiz" element={<Quiz />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/help" element={<Help />} />
           </Routes>
         </main>
       </div>

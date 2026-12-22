@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import type { SnippetAnalysis, ISnippet } from "../../server/models/Snippet.js";
 import { useSettings } from "../contexts/SettingsContext";
 import { useLocalization } from "../contexts/LocalizationContext";
 import { apiFetch } from "../lib/api";
 import SnippetCard from "../components/SnippetCard";
-import { Sparkles, Save } from "lucide-react";
+import { Sparkles, Save, CircleHelp } from "lucide-react";
 
 type Snippet = Pick<ISnippet, 'rawText' | 'languageCode' | 'sourceContext'> & { _id?: string };
 
@@ -12,6 +13,7 @@ interface PendingSnippetWithAnalysis extends Snippet, SnippetAnalysis { }
 
 export default function Home() {
   const { t } = useLocalization();
+  const navigate = useNavigate();
   const [prompt, setPrompt] = useState("");
   const [selection, setSelection] = useState<{ start: number; end: number } | null>(null);
   const [editedText, setEditedText] = useState("");
@@ -162,9 +164,15 @@ export default function Home() {
 
   return (
     <section className="page">
-      <div className="page-header">
-        <h1>{t.home.title}</h1>
-        <p>{t.home.subtitle}</p>
+      <div className="page-header row row-between" style={{ alignItems: "flex-end" }}>
+        <div>
+          <h1>{t.home.title}</h1>
+          <p>{t.home.subtitle}</p>
+        </div>
+        <button type="button" onClick={() => navigate("/help")}>
+          <CircleHelp size={15} aria-hidden="true" />
+          {t.help.button}
+        </button>
       </div>
 
       <div className="prompt-box" style={{ marginBottom: 20 }}>

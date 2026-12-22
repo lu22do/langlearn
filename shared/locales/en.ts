@@ -159,6 +159,33 @@ export const en = {
     all: "All",
     filterByState: "Filter",
   },
+
+  // Help page
+  help: {
+    button: "Help",
+    backToHome: "Back to Home",
+    title: "How LangLearn Works",
+    subtitle: "Turn real-world text you encounter into structured language snippets you can review and practice.",
+    whatIsSnippetTitle: "What is a snippet?",
+    whatIsSnippetPoints: [
+      "A snippet is a word, phrase, or expression you want to learn, saved together with the original text where you found it (its context).",
+      "When you create a snippet, the app uses AI generates contextual explanations, example sentences with translations, grammar & usage notes, and a translation in your base language.",
+      "Each snippet has a learning state — New, Still learning, or Known (archived) — so you can focus on what you haven't mastered yet.",
+    ],
+    howToCreateTitle: "How to create a snippet",
+    howToCreatePoints: [
+      "Paste any text (a sentence, paragraph, or excerpt) into the box on the Home screen.",
+      "Highlight the word or phrase you want to learn inside the text box.",
+      "Optionally adjust the selected text in the bar that appears, then click Create Snippet.",
+      "Review the generated explanation card and click Save Snippet to add it to your collection.",
+    ],
+    practiceTitle: "Reviewing & practicing",
+    practicePoints: [
+      "Snippets: browse, search, filter by learning state, or bulk-import words from a CSV file.",
+      "Review: flashcard-style practice with progressive hints (context → examples → translation) and quick state updates.",
+      "Quiz: AI-generated multiple-choice quizzes based on snippets you are still learning.",
+    ],
+  },
 };
 
 export type TranslationKeys = typeof en;

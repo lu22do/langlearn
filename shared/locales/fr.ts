@@ -151,4 +151,30 @@ export const fr: TranslationKeys = {
     all: "Tous",
     filterByState: "Filtrer",
   },
+
+  help: {
+    button: "Aide",
+    backToHome: "Retour à l'accueil",
+    title: "Comment fonctionne LangLearn",
+    subtitle: "Transformez n'importe quel texte réel en extraits de langue structurés à réviser et pratiquer.",
+    whatIsSnippetTitle: "Qu'est-ce qu'un extrait ?",
+    whatIsSnippetPoints: [
+      "Un extrait est un mot, une expression ou une phrase que vous souhaitez apprendre, enregistré avec le texte d'origine où vous l'avez rencontré (son contexte).",
+      "Lorsque vous créez un extrait, l'application utilise l'IA pour générer des explications contextuelles, des phrases d'exemple traduites, des notes de grammaire et d'usage, ainsi qu'une traduction dans votre langue de base.",
+      "Chaque extrait a un état d'apprentissage — Nouveau, En cours ou Acquis (archivé) — pour vous concentrer sur ce que vous ne maîtrisez pas encore.",
+    ],
+    howToCreateTitle: "Comment créer un extrait",
+    howToCreatePoints: [
+      "Collez un texte (phrase, paragraphe ou passage) dans le champ sur l'écran d'accueil.",
+      "Sélectionnez le mot ou l'expression que vous souhaitez apprendre directement dans le champ.",
+      "Ajustez éventuellement le texte sélectionné dans la barre qui apparaît, puis cliquez sur Créer un extrait.",
+      "Consultez la fiche générée et cliquez sur Enregistrer l'extrait pour l'ajouter à votre collection.",
+    ],
+    practiceTitle: "Réviser & pratiquer",
+    practicePoints: [
+      "Extraits : parcourez, recherchez, filtrez par état ou importez des mots en masse depuis un fichier CSV.",
+      "Révision : pratique façon cartes mémoire avec indices progressifs (contexte → exemples → traduction) et mise à jour rapide de l'état.",
+      "Quiz : quiz à choix multiples générés par l'IA à partir des extraits que vous êtes encore en train d'apprendre.",
+    ],
+  },
 };
