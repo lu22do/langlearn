@@ -109,17 +109,16 @@ Provide:
     messages: [
       {
         role: "system",
-        content: `You are a language learning assistant. Provide detailed explanations in raw markdown format in ${ui_language} language. Do NOT wrap the response in triple-backtick fences.`,
+        content: `You are a language learning assistant. Focus on essential information for a language learner in raw markdown format in ${ui_language} language. Keep responses brief and scannable as complement to the other information in the JSON response, and do NOT wrap the response in triple-backtick fences.`,
       },
       {
         role: "user",
-        content: `Provide a detailed explanation for this ${learning_language} text: "${text}" in ${ui_language} language. Return only markdown content (no surrounding code fences).
+        content: `Provide a concise grammar & usage note for this ${learning_language} text: "${text}" in ${ui_language} language. Focus on essential information for a language learner. Return only markdown content (no surrounding code fences).
 
-Include:
-- All possible meanings
-- Grammar points and structure
-- Usage notes
-- Additional examples with explanations`,
+Keep it rather short (up to 10 lines) and include only what is useful:
+- Main possible meanings (skip rare or obscure senses)
+- Key grammar points (e.g. gender/plural, conjugation, case, preposition, or structure if relevant)
+- Essential usage or register notes (e.g. formal/informal, common collocations, or pitfalls)`,
       },
     ],
   });
